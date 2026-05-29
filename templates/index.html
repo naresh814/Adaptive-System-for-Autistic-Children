@@ -1,651 +1,779 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>ASD Adaptive Learning System</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<title>LearnAdapt — Fun Learning!</title>
+<meta name="description" content="ASD-friendly adaptive learning system with real-time emotion detection and interactive activities"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-:root {
-  --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;
-  --border:rgba(0,0,0,0.08);--border-s:rgba(0,0,0,0.14);
-  --text:#1a1a1a;--muted:#6b6b6b;
-  --accent:#5c6bc0;--accent-l:#e8eaf6;
-  --green:#1b6e4b;--green-l:#e0f2eb;
-  --amber:#92400e;--amber-l:#fef3c7;
-  --red:#991b1b;--red-l:#fee2e2;
-  --purple:#6d28d9;--purple-l:#ede9fe;
-  --r:14px;--rs:8px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
-
-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-.brand{display:flex;align-items:center;gap:10px}
-.brand-icon{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px}
-.brand-name{font-weight:600;font-size:15px}
-.brand-name span{color:var(--accent)}
-.hright{display:flex;align-items:center;gap:14px}
-.live-badge{display:flex;align-items:center;gap:6px;background:var(--green-l);color:var(--green);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:7px 18px;border-radius:var(--rs);border:1px solid var(--border-s);cursor:pointer;background:var(--surface);color:var(--text);transition:all .15s}
-.btn:hover{background:var(--surface2)}
-.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
-.btn-p:hover{background:#4a5ab0}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-
-.layout{display:grid;grid-template-columns:250px 1fr 272px;min-height:calc(100vh - 58px)}
-
-.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 0;overflow-y:auto}
-.ss{padding:0 18px;margin-bottom:24px}
-.slabel{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-
-.profile{background:var(--surface2);border-radius:var(--r);padding:14px;text-align:center}
-.avatar{width:56px;height:56px;border-radius:50%;background:var(--accent-l);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:26px}
-.pname{font-weight:600;font-size:14px;margin-bottom:2px}
-.psub{font-size:11px;color:var(--muted)}
-.pstats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
-.pstat{background:var(--surface);border-radius:7px;padding:7px;text-align:center}
-.psv{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--accent);line-height:1}
-.psk{font-size:10px;color:var(--muted);margin-top:2px}
-
-.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:var(--rs);margin:2px 4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:background .12s}
-.nav-item:hover{background:var(--surface2);color:var(--text)}
-.nav-item.active{background:var(--accent-l);color:var(--accent)}
-
-.main{overflow-y:auto;padding:22px;background:var(--bg)}
-.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
-.pt{font-size:19px;font-weight:600;letter-spacing:-.3px}
-.ps{font-size:12px;color:var(--muted);margin-top:2px}
-
-.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
-.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px 17px;position:relative}
-.scl{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
-.scv{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;line-height:1}
-.scv.g{color:var(--green)}.scv.a{color:var(--amber)}.scv.ac{color:var(--accent)}
-.scs{font-size:11px;color:var(--muted);margin-top:5px}
-.sci{position:absolute;top:13px;right:13px;font-size:19px}
-
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px}
-.ct{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
-.ctsub{font-size:11px;color:var(--muted);font-weight:400}
-
-.erow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.echip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 11px;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;transition:all .15s;min-width:66px}
-.echip:hover,.echip.active{border-color:var(--accent);background:var(--accent-l)}
-.eico{font-size:20px}.ename{font-size:10px;font-weight:600;color:var(--muted)}.epct{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent)}
-
-.ring-wrap{position:relative;width:110px;height:110px;flex-shrink:0}
-.ring-wrap svg{transform:rotate(-90deg)}
-.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.rpct{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;line-height:1}
-.rlbl{font-size:10px;color:var(--muted);margin-top:2px}
-
-.arow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)}
-.arow:last-child{border-bottom:none}
-.ak{font-size:12px;color:var(--muted)}.av{font-size:12px;font-weight:600}
-.av.g{color:var(--green)}.av.a{color:var(--amber)}.av.r{color:var(--red)}
-
-.chart-wrap{position:relative;height:175px}
-
-.dkt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.tcard{border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center;cursor:pointer;transition:all .15s}
-.tcard:hover{border-color:var(--accent)}
-.tname{font-size:10px;font-weight:600;margin-bottom:5px}
-.tbar{background:var(--surface2);border-radius:3px;height:5px;overflow:hidden;margin-bottom:3px}
-.tfill{height:100%;border-radius:3px;transition:width 1s ease}
-.tpct{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace}
-
-.rbox{border:1px solid var(--border);border-radius:9px;padding:12px;display:flex;gap:11px;align-items:flex-start;transition:all .3s;margin-bottom:9px}
-.rbox.ar{border-color:var(--accent);background:var(--accent-l)}
-.rico{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:var(--surface2)}
-.rh{font-size:12px;font-weight:600;margin-bottom:2px}
-.rb{font-size:11px;color:var(--muted);line-height:1.5}
-
-.log-list{max-height:170px;overflow-y:auto}
-.log-list::-webkit-scrollbar{width:3px}
-.log-list::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:2px}
-.le{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);animation:fs .3s ease}
-@keyframes fs{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
-.le:last-child{border-bottom:none}
-.lt{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;padding-top:2px}
-.ld{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
-.lm{font-size:11px;line-height:1.4}
-
-.rpanel{background:var(--surface);border-left:1px solid var(--border);padding:20px 18px;overflow-y:auto}
-.psec{margin-bottom:24px}
-.ptitle{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-
-.cambox{background:#0d0d0d;border-radius:10px;aspect-ratio:4/3;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
-.cam-off{color:rgba(255,255,255,.3);text-align:center;font-size:12px}
-.cam-img{width:100%;height:100%;object-fit:cover;display:none;border-radius:10px}
-.cam-rec{position:absolute;top:8px;left:8px;font-size:9px;font-family:'DM Mono',monospace;color:#4caf50;display:none}
-.cbtn{flex:1;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:7px;border-radius:7px;border:1px solid var(--border-s);cursor:pointer;background:var(--surface);transition:all .12s;text-align:center}
-.cbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.cbtn:hover:not(.on){background:var(--surface2)}
-
-.vwrap{display:flex;align-items:flex-end;gap:2px;height:38px;background:var(--surface2);border-radius:7px;padding:5px 8px;margin-bottom:5px}
-.vb{flex:1;border-radius:2px;background:var(--accent-l);transition:height .12s;min-height:3px}
-
-.pm{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-.pmi{font-size:15px;width:22px;text-align:center}
-.pminfo{flex:1}
-.pmlabel{font-size:11px;color:var(--muted)}
-.pmbar{background:var(--surface2);border-radius:3px;height:4px;margin-top:3px;overflow:hidden}
-.pmfill{height:100%;border-radius:3px;transition:width .8s ease}
-.pmval{font-size:11px;font-family:'DM Mono',monospace;color:var(--accent)}
-
-.cblock{border:1px solid var(--border);border-radius:9px;overflow:hidden}
-.cbhead{background:var(--surface2);padding:9px 12px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
-.cbbody{padding:10px 12px;font-size:11px;color:var(--muted);line-height:1.6}
-.dpill{font-size:10px;font-weight:600;padding:2px 7px;border-radius:9px;margin-left:auto}
-.de{background:var(--green-l);color:var(--green)}.dm{background:var(--amber-l);color:var(--amber)}.dh{background:var(--red-l);color:var(--red)}
-
-.conn-status{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border-radius:7px;background:var(--surface2);margin-bottom:10px}
-.cs-dot{width:8px;height:8px;border-radius:50%}
-</style>
 </head>
 <body>
 
+<!-- ═══════════════════════════════════════════════════
+     HEADER
+     ═══════════════════════════════════════════════════ -->
 <header>
   <div class="brand">
     <div class="brand-icon">🧠</div>
-    <div>
-      <div class="brand-name">Learn<span>Adapt</span> <span style="font-size:11px;color:var(--muted);font-weight:400">· ASD Learning System</span></div>
+    <div class="brand-text">
+      <span class="brand-name">Learn<span class="brand-accent">Adapt</span></span>
     </div>
   </div>
-  <div class="hright">
-    <span id="clockEl" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">--:--:--</span>
-    <div class="live-badge"><div class="dot"></div> <span id="sessionLabel">Ready</span></div>
-    <button class="btn btn-p" id="startBtn" onclick="startSession()">▶ Start Session</button>
-    <button class="btn" id="stopBtn" onclick="stopSession()" disabled>■ Stop</button>
-    <span style="font-size:12px;color:var(--muted);font-weight:500">👤 {{ username }}</span>
-    <a href="/logout" class="btn" style="text-decoration:none;font-size:12px">⎋ Logout</a>
+  <div class="header-actions">
+    <span id="clockEl" class="clock">--:--:--</span>
+    <div class="session-badge"><div class="pulse-dot"></div> <span id="sessionLabel">Ready</span></div>
+    <button class="btn-primary" id="startBtn" onclick="startSession()">▶ Start</button>
+    <button class="btn-secondary" id="stopBtn" onclick="stopSession()" disabled>⏹ Stop</button>
+    <button class="btn-theme" id="themeToggle" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
+    <div class="user-badge">👤 {{ username }}</div>
+    <a href="/logout" class="btn-logout">Logout</a>
   </div>
 </header>
 
-<div class="layout">
+<!-- ═══════════════════════════════════════════════════
+     MAIN 3-COLUMN GRID
+     ═══════════════════════════════════════════════════ -->
+<div class="app-grid">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="ss">
-      <div class="slabel">Student</div>
-      <div class="profile">
-        <div class="avatar">👤</div>
-        <div class="pname">{{ username }}</div>
-        <div class="psub">Active Session · ASD Learning System</div>
-        <div class="pstats">
-          <div class="pstat"><div class="psv" id="sbAtt">--</div><div class="psk">Attention</div></div>
-          <div class="pstat"><div class="psv">14</div><div class="psk">Sessions</div></div>
-          <div class="pstat"><div class="psv" id="sbEng">--</div><div class="psk">Engaged%</div></div>
-          <div class="pstat"><div class="psv" id="sbAlerts">0</div><div class="psk">Alerts</div></div>
+  <!-- ─── LEFT PANEL: Live Camera ─── -->
+  <section class="panel-left" id="leftPanel">
+
+    <div class="camera-card">
+      <div class="camera-view" id="camBox">
+        <!-- Offline state -->
+        <div class="cam-offline" id="camOff">
+          <div class="cam-offline-icon">📷</div>
+          <div class="cam-offline-text">Camera Offline</div>
+          <div class="cam-offline-hint">Click Start to begin</div>
         </div>
-      </div>
-    </div>
-    <div class="ss">
-      <div class="slabel">Navigation</div>
-      <div class="nav-item active">📊 Dashboard</div>
-      <div class="nav-item">😊 Emotion Analysis</div>
-      <div class="nav-item">📚 Learning Content</div>
-      <div class="nav-item">📈 Progress Report</div>
-      <div class="nav-item">⚙️ Settings</div>
-    </div>
-    <div class="ss">
-      <div class="slabel">Backend Status</div>
-      <div class="conn-status" id="connStatus">
-        <div class="cs-dot" id="csDot" style="background:var(--muted)"></div>
-        <span id="csText">Not connected</span>
-      </div>
-      <div style="font-size:11px;color:var(--muted);line-height:1.8">
-        <div>Model: <span style="color:var(--text);font-weight:500">emotion_model.h5</span></div>
-        <div>Detector: <span style="color:var(--text);font-weight:500">Haar Cascade</span></div>
-        <div>Input: <span style="color:var(--text);font-weight:500">48×48 grayscale</span></div>
-        <div>Classes: <span style="color:var(--text);font-weight:500">7 emotions</span></div>
-        <div>API: <span style="color:var(--text);font-weight:500">localhost:5000</span></div>
-      </div>
-    </div>
-  </aside>
+        <!-- Live feed image -->
+        <img id="camImg" class="cam-feed" alt="Live webcam feed"/>
 
-  <!-- MAIN -->
-  <main class="main">
-    <div class="ph">
-      <div>
-        <div class="pt">Real-Time Monitoring Dashboard</div>
-        <div class="ps">Live data from your emotion_model.h5 · Haar Cascade face detection · Flask API</div>
-      </div>
-      <button class="btn" onclick="exportCSV()">↓ Export Report</button>
-    </div>
-
-    <!-- Stat cards -->
-    <div class="srow">
-      <div class="sc">
-        <div class="sci">🎯</div>
-        <div class="scl">Attention Score</div>
-        <div class="scv ac" id="attScore">--</div>
-        <div class="scs" id="attStatus">Start session to monitor</div>
-      </div>
-      <div class="sc">
-        <div class="sci">😊</div>
-        <div class="scl">Detected Emotion</div>
-        <div class="scv" id="emoDisplay" style="font-size:18px;padding-top:3px">-- --</div>
-        <div class="scs" id="emoConf">Confidence: --</div>
-      </div>
-      <div class="sc">
-        <div class="sci">📖</div>
-        <div class="scl">Content Mode</div>
-        <div class="scv g" id="contentLevel">--</div>
-        <div class="scs" id="contentType">Waiting...</div>
-      </div>
-    </div>
-
-    <!-- Emotion chips + ring -->
-    <div class="card">
-      <div class="ct">Facial Emotion Recognition <span class="ctsub">FER2013 CNN · your trained model</span></div>
-      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
-        <div class="erow" id="eChips">
-          <div class="echip" data-e="Happy"><span class="eico">😊</span><span class="ename">Happy</span><span class="epct" id="ep-Happy">0%</span></div>
-          <div class="echip" data-e="Neutral"><span class="eico">😐</span><span class="ename">Neutral</span><span class="epct" id="ep-Neutral">0%</span></div>
-          <div class="echip" data-e="Fear"><span class="eico">😨</span><span class="ename">Fear</span><span class="epct" id="ep-Fear">0%</span></div>
-          <div class="echip" data-e="Sad"><span class="eico">😢</span><span class="ename">Sad</span><span class="epct" id="ep-Sad">0%</span></div>
-          <div class="echip" data-e="Angry"><span class="eico">😠</span><span class="ename">Angry</span><span class="epct" id="ep-Angry">0%</span></div>
-          <div class="echip" data-e="Surprise"><span class="eico">😲</span><span class="ename">Surprise</span><span class="epct" id="ep-Surprise">0%</span></div>
-          <div class="echip" data-e="Disgust"><span class="eico">🤢</span><span class="ename">Disgust</span><span class="epct" id="ep-Disgust">0%</span></div>
+        <!-- Overlay: Emotion (top-left) -->
+        <div class="overlay-emotion">
+          <span id="emoDisplay">😐 Neutral</span>
+          <span class="overlay-conf" id="emoConf">Confidence: --</span>
         </div>
-        <div style="flex-shrink:0">
-          <div class="ring-wrap">
-            <svg width="110" height="110" viewBox="0 0 110 110">
-              <circle cx="55" cy="55" r="46" fill="none" stroke="#f0efe9" stroke-width="9"/>
-              <circle id="attRing" cx="55" cy="55" r="46" fill="none" stroke="#5c6bc0" stroke-width="9"
+
+        <!-- Overlay: Attention ring (top-right) -->
+        <div class="overlay-attention">
+          <div class="mini-ring">
+            <svg viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--surface2)" stroke-width="10"/>
+              <circle id="attRing" cx="55" cy="55" r="46" fill="none" stroke="var(--primary)" stroke-width="10"
                 stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"
-                style="transition:stroke-dashoffset .8s ease,stroke .4s"/>
+                style="transition:stroke-dashoffset .8s ease, stroke .4s"/>
             </svg>
-            <div class="ring-center">
-              <div class="rpct" id="ringPct">0%</div>
-              <div class="rlbl">Attention</div>
-            </div>
+            <div class="mini-ring-text" id="ringPct">0%</div>
           </div>
         </div>
-        <div style="flex:1;min-width:150px">
-          <div class="arow"><span class="ak">Face detected</span><span class="av" id="aFace">--</span></div>
-          <div class="arow"><span class="ak">Engagement</span><span class="av" id="aEng">--</span></div>
-          <div class="arow"><span class="ak">Session time</span><span class="av ac" id="aTime">00:00</span></div>
-          <div class="arow"><span class="ak">Engaged %</span><span class="av g" id="aEngPct">--%</span></div>
-        </div>
+
+        <!-- Overlay: Live indicator (bottom-left) -->
+        <div id="camRec">🔴 LIVE</div>
       </div>
     </div>
 
-    <!-- Live chart -->
-    <div class="card">
-      <div class="ct">Live Attention Timeline <span class="ctsub">Real model output · updates every 800ms</span></div>
-      <div class="chart-wrap"><canvas id="attChart"></canvas></div>
+    <!-- Camera controls -->
+    <div class="camera-controls">
+      <button class="btn-cam on" id="cStartBtn" onclick="startSession()">📷 Start Camera</button>
+      <button class="btn-cam" id="cStopBtn" onclick="stopSession()">⏹ Stop</button>
     </div>
 
-    <!-- DKT -->
-    <div class="card">
-      <div class="ct">Deep Knowledge Tracing <span class="ctsub">Topic mastery prediction</span></div>
-      <div class="dkt-grid">
-        <div class="tcard"><div class="tname">Numbers 1-10</div><div class="tbar"><div class="tfill" style="width:82%;background:#5c6bc0"></div></div><div class="tpct">82%</div></div>
-        <div class="tcard"><div class="tname">Basic Shapes</div><div class="tbar"><div class="tfill" style="width:65%;background:#1b6e4b"></div></div><div class="tpct">65%</div></div>
-        <div class="tcard"><div class="tname">Colors</div><div class="tbar"><div class="tfill" style="width:91%;background:#6d28d9"></div></div><div class="tpct">91%</div></div>
-        <div class="tcard"><div class="tname">Addition</div><div class="tbar"><div class="tfill" style="width:44%;background:#92400e"></div></div><div class="tpct">44%</div></div>
-        <div class="tcard"><div class="tname">Animals</div><div class="tbar"><div class="tfill" style="width:73%;background:#5c6bc0"></div></div><div class="tpct">73%</div></div>
-        <div class="tcard"><div class="tname">Letters A-Z</div><div class="tbar"><div class="tfill" style="width:58%;background:#991b1b"></div></div><div class="tpct">58%</div></div>
-        <div class="tcard"><div class="tname">Patterns</div><div class="tbar"><div class="tfill" style="width:37%;background:#92400e"></div></div><div class="tpct">37%</div></div>
-        <div class="tcard"><div class="tname">Sight Words</div><div class="tbar"><div class="tfill" style="width:29%;background:#991b1b"></div></div><div class="tpct">29%</div></div>
+    <!-- Session info -->
+    <div class="session-info-card">
+      <div class="info-row">
+        <span class="info-icon">⏱️</span>
+        <span class="info-label">Session Time</span>
+        <span id="aTime">00:00</span>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">👁️</span>
+        <span class="info-label">Face Detected</span>
+        <span id="aFace">--</span>
       </div>
     </div>
 
-    <!-- Contextual bandit -->
-    <div class="card">
-      <div class="ct">Contextual Bandit — Adaptive Content <span class="ctsub">Auto-switches based on live emotion</span></div>
-      <div class="rbox ar" id="rb0"><div class="rico">🖼️</div><div><div class="rh">Visual Flashcards</div><div class="rb" id="rbDesc">Waiting for emotion detection...</div></div></div>
-      <div class="rbox" id="rb1"><div class="rico">🔊</div><div><div class="rh">Short Audio Prompt</div><div class="rb">Triggered when attention drops. Plays gentle tone + encouraging question.</div></div></div>
-      <div class="rbox" id="rb2"><div class="rico">🧘</div><div><div class="rh">Calm Mode</div><div class="rb">Activated on fear/sad/angry. Soft colors, slow pace, no sudden sounds.</div></div></div>
+  </section>
+
+  <!-- ─── CENTER PANEL: Learning Activities ─── -->
+  <section class="panel-center" id="centerPanel">
+
+    <!-- Activity Header -->
+    <div class="activity-header">
+      <div class="activity-title-area">
+        <span class="activity-icon" id="cbIcon">🖼️</span>
+        <h1 class="activity-title" id="cbTitle">Let's Learn!</h1>
+        <span id="cbDiff">Easy</span>
+      </div>
+      <p class="activity-desc" id="cbBody">Click Start to begin your learning adventure!</p>
     </div>
 
-    <!-- Log -->
-    <div class="card">
-      <div class="ct">Session Event Log</div>
-      <div class="log-list" id="logList">
-        <div class="le"><div class="lt">--:--</div><div class="ld" style="background:var(--muted)"></div><div class="lm">Click "Start Session" to begin live monitoring with your AI model.</div></div>
+    <!-- ★ Color Matching Game (default: visual mode) -->
+    <div class="game-area" id="gameArea">
+      <div class="game-prompt" id="gamePrompt">
+        <span class="game-prompt-text">Find the</span>
+        <span class="game-target-color" id="gameTargetName">RED</span>
+        <span class="game-prompt-text">circle! 🎯</span>
+      </div>
+      <div class="game-circles" id="gameCircles">
+        <button class="game-circle" data-color="red"    style="background:#FF6B6B" onclick="checkAnswer('red')"    aria-label="Red circle"></button>
+        <button class="game-circle" data-color="blue"   style="background:#7CB9E8" onclick="checkAnswer('blue')"   aria-label="Blue circle"></button>
+        <button class="game-circle" data-color="green"  style="background:#77DD77" onclick="checkAnswer('green')"  aria-label="Green circle"></button>
+        <button class="game-circle" data-color="yellow" style="background:#FFD93D" onclick="checkAnswer('yellow')" aria-label="Yellow circle"></button>
+      </div>
+      <div class="game-feedback" id="gameFeedback"></div>
+    </div>
+
+    <!-- ★ Shape Sorting Game -->
+    <div class="game-area" id="shapeArea" style="display:none">
+      <div class="game-prompt">
+        <span class="game-prompt-text">Match the</span>
+        <span class="game-target-color" id="shapeTargetName">CIRCLE</span>
+        <span class="game-prompt-text">shape! 🔷</span>
+      </div>
+      <div class="shape-target-display" id="shapeTargetDisplay"></div>
+      <div class="shape-options" id="shapeOptions"></div>
+      <div class="game-feedback" id="shapeFeedback"></div>
+    </div>
+
+    <!-- ★ Simple Quiz -->
+    <div class="game-area" id="quizArea" style="display:none">
+      <div class="quiz-emoji" id="quizEmoji">🐮</div>
+      <div class="quiz-question" id="quizQuestion">Which animal says "Moo"?</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="game-feedback" id="quizFeedback"></div>
+    </div>
+
+    <!-- ★ Calm Mode: Breathing Exercise -->
+    <div class="calm-area" id="calmArea" style="display:none">
+      <div class="breathing-circle" id="breathCircle">
+        <div class="breath-text" id="breathText">Breathe In... 🌬️</div>
+      </div>
+      <p class="calm-message">Follow the circle. Breathe slowly. You're doing great! 🌟</p>
+    </div>
+
+    <!-- ★ Break Mode: Sensory Bubbles -->
+    <div class="break-area" id="breakArea" style="display:none">
+      <div class="bubble-container" id="bubbleContainer"></div>
+      <p class="break-message">Take a moment to relax. Watch the bubbles float! 🫧</p>
+    </div>
+
+    <!-- ★ Emotion Faces Check-in -->
+    <div class="emotion-activity" id="emotionArea" style="display:none">
+      <p class="emotion-question">How are you feeling right now? 💭</p>
+      <div class="emotion-faces">
+        <button class="emotion-face-btn" onclick="selectFeeling(this)">😊<span>Happy</span></button>
+        <button class="emotion-face-btn" onclick="selectFeeling(this)">😐<span>Okay</span></button>
+        <button class="emotion-face-btn" onclick="selectFeeling(this)">😢<span>Sad</span></button>
+        <button class="emotion-face-btn" onclick="selectFeeling(this)">😤<span>Upset</span></button>
       </div>
     </div>
-  </main>
 
-  <!-- RIGHT PANEL -->
-  <aside class="rpanel">
+  </section>
 
-    <div class="psec">
-      <div class="ptitle">Live Camera Feed</div>
-      <div class="cambox" id="camBox">
-        <div class="cam-off" id="camOff">📷<br>Camera Offline</div>
-        <img id="camImg" class="cam-img" alt="Live feed"/>
-        <div class="cam-rec" id="camRec">● REC · FPS:~10</div>
-      </div>
-      <div style="display:flex;gap:7px">
-        <div class="cbtn on" id="cStartBtn" onclick="startSession()">Start Camera</div>
-        <div class="cbtn" id="cStopBtn" onclick="stopSession()">Stop</div>
-      </div>
+  <!-- ─── RIGHT PANEL: AI Insights ─── -->
+  <section class="panel-right" id="rightPanel">
+
+    <!-- Attention -->
+    <div class="insight-card">
+      <div class="insight-icon">🎯</div>
+      <div class="insight-label">Attention</div>
+      <div class="insight-value attention-value" id="attScore">--</div>
+      <div class="insight-bar"><div class="insight-bar-fill" id="attBarFill" style="width:0%"></div></div>
     </div>
 
-    <div class="psec">
-      <div class="ptitle">Voice Tone (Wav2Vec2)</div>
-      <div class="vwrap" id="vwrap">
-        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
-        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
-        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
-        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
-        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
-        <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <!-- Emotion (mirrored from left overlay) -->
+    <div class="insight-card">
+      <div class="insight-icon">😊</div>
+      <div class="insight-label">Feeling</div>
+      <div class="insight-value emotion-value" id="emoMirror">😐 Neutral</div>
+    </div>
+
+    <!-- Engagement -->
+    <div class="insight-card">
+      <div class="insight-icon" id="engIcon">🎯</div>
+      <div class="insight-label">Focus</div>
+      <div class="insight-value engagement-value" id="aEng">--</div>
+      <div class="engagement-status" id="engStatus">Start a session!</div>
+    </div>
+
+    <!-- Session Timer (mirrored) -->
+    <div class="insight-card">
+      <div class="insight-icon">⏱️</div>
+      <div class="insight-label">Session Time</div>
+      <div class="insight-value timer-value" id="timeMirror">00:00</div>
+    </div>
+
+    <!-- Stars & Rewards -->
+    <div class="insight-card">
+      <div class="insight-icon">⭐</div>
+      <div class="insight-label">Stars Earned</div>
+      <div class="stars-display">
+        <span class="star-count" id="starCount">0</span>
+        <span class="star-emoji">⭐</span>
       </div>
-      <div style="font-size:11px;color:var(--muted);text-align:center" id="vLabel">Not active</div>
-    </div>
-
-    <div class="psec">
-      <div class="ptitle">Performance Tracking</div>
-      <div class="pm"><div class="pmi">⚡</div><div class="pminfo"><div class="pmlabel">Task Accuracy</div><div class="pmbar"><div class="pmfill" style="width:62%;background:#5c6bc0"></div></div></div><div class="pmval">62%</div></div>
-      <div class="pm"><div class="pmi">⏱️</div><div class="pminfo"><div class="pmlabel">Avg Response Time</div><div class="pmbar"><div class="pmfill" style="width:55%;background:#1b6e4b"></div></div></div><div class="pmval">4.2s</div></div>
-      <div class="pm"><div class="pmi">🎯</div><div class="pminfo"><div class="pmlabel">Session Engagement</div><div class="pmbar"><div class="pmfill" id="engBar" style="width:0%;background:#92400e"></div></div></div><div class="pmval" id="engPctVal">0%</div></div>
-    </div>
-
-    <div class="psec">
-      <div class="ptitle">Current Content Block</div>
-      <div class="cblock">
-        <div class="cbhead">
-          <span id="cbIcon">🖼️</span>
-          <span id="cbTitle">Waiting...</span>
-          <span class="dpill de" id="cbDiff">Easy</span>
-        </div>
-        <div class="cbbody" id="cbBody">Start session to load adaptive content.</div>
-      </div>
-    </div>
-
-    <div class="psec">
-      <div class="ptitle">AI Pipeline</div>
-      <div style="font-size:11px;color:var(--muted);line-height:2">
-        <div><span style="color:var(--green)">●</span> FER CNN — emotion_model.h5 (trained)</div>
-        <div><span style="color:var(--green)">●</span> Haar Cascade — face detection</div>
-        <div><span style="color:var(--amber)">●</span> Wav2Vec2 — voice (planned)</div>
-        <div><span style="color:var(--accent)">●</span> DKT — knowledge tracing</div>
-        <div><span style="color:var(--purple)">●</span> Contextual Bandit — content policy</div>
+      <div class="streak-display">
+        <span class="streak-label">Streak:</span>
+        <span class="streak-value" id="streakCount">0</span>
+        <span>🔥</span>
       </div>
     </div>
 
-  </aside>
+    <!-- Session Progress -->
+    <div class="insight-card">
+      <div class="insight-icon">📊</div>
+      <div class="insight-label">Session Progress</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="engBar" style="width:0%"></div></div>
+      <div class="progress-pct" id="engPctVal">0%</div>
+    </div>
+
+    <button class="btn-export" onclick="exportCSV()">📥 Save Report</button>
+
+  </section>
+
 </div>
 
+<!-- ═══════════════════════════════════════════════════
+     HIDDEN ELEMENTS — Required by dashboard.js
+     These IDs must exist in the DOM. JS updates them
+     silently; the visible child-friendly UI mirrors
+     the data where needed.
+     ═══════════════════════════════════════════════════ -->
+<div id="hiddenJsTargets" style="display:none;position:absolute;pointer-events:none" aria-hidden="true">
+  <!-- Stat text targets -->
+  <div id="attStatus">Start session to monitor</div>
+  <div id="contentLevel">--</div>
+  <div id="contentType">--</div>
+  <span id="aEngPct">--%</span>
+  <div id="sbAtt">--</div>
+  <div id="sbEng">--</div>
+  <div id="sbAlerts">0</div>
+
+  <!-- Emotion chips (JS toggles .active class & reads data-e) -->
+  <div id="eChips" class="erow">
+    <div class="echip" data-e="Happy"><span class="eico">😊</span><span class="ename">Happy</span><span class="epct" id="ep-Happy">0%</span></div>
+    <div class="echip" data-e="Neutral"><span class="eico">😐</span><span class="ename">Neutral</span><span class="epct" id="ep-Neutral">0%</span></div>
+    <div class="echip" data-e="Sad"><span class="eico">😢</span><span class="ename">Sad</span><span class="epct" id="ep-Sad">0%</span></div>
+    <div class="echip" data-e="Angry"><span class="eico">😠</span><span class="ename">Angry</span><span class="epct" id="ep-Angry">0%</span></div>
+  </div>
+
+  <!-- Contextual bandit recommendations -->
+  <div class="rbox ar" id="rb0"><div class="rico">🖼️</div><div><div class="rh">Visual Flashcards</div><div class="rb" id="rbDesc">Waiting for emotion detection...</div></div></div>
+  <div class="rbox" id="rb1"><div class="rico">🔊</div><div><div class="rh">Short Audio Prompt</div><div class="rb">--</div></div></div>
+  <div class="rbox" id="rb2"><div class="rico">🧘</div><div><div class="rh">Calm Mode</div><div class="rb">--</div></div></div>
+
+  <!-- Event log -->
+  <div id="logList" class="log-list">
+    <div class="le"><div class="lt">--:--</div><div class="ld" style="background:var(--muted)"></div><div class="lm">Waiting...</div></div>
+  </div>
+
+  <!-- Connection status -->
+  <div id="connStatus" class="conn-status">
+    <div class="cs-dot" id="csDot" style="background:var(--muted)"></div>
+    <span id="csText">Not connected</span>
+  </div>
+
+  <!-- Voice visualizer -->
+  <div id="vwrap" class="vwrap">
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+    <div class="vb" style="height:20%"></div><div class="vb" style="height:20%"></div>
+  </div>
+  <div id="vLabel">Not active</div>
+</div>
+
+<!-- Chart.js needs real dimensions — positioned off-screen so chart.update() works -->
+<div style="position:fixed;left:-9999px;top:-9999px;width:400px;height:200px;overflow:hidden;pointer-events:none" aria-hidden="true">
+  <div class="chart-wrap"><canvas id="attChart"></canvas></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCRIPTS
+     dashboard.js MUST load first (defines updateUI, etc.)
+     ═══════════════════════════════════════════════════ -->
+<script src="/static/js/dashboard.js"></script>
 <script>
-const POLL_MS = 500;
-let polling = false;
-let pollTimer = null;
-let voiceTimer = null;
-let chart = null;
-let logCleared = false;
-let emotionCounts = {};
-let sessionData = [];
+/* ═══════════════════════════════════════════════════
+   Theme Toggle (Light ↔ Dark)
+   ═══════════════════════════════════════════════════ */
+function toggleTheme() {
+  var html = document.documentElement;
+  var current = html.getAttribute('data-theme') || 'light';
+  var next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('asd-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+(function loadTheme() {
+  var saved = localStorage.getItem('asd-theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  var btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+})();
 
-// ── Helper: fetch with JSON Accept header (fixes auth redirect issue) ─────
-function apiFetch(url, opts) {
-  const defaults = { headers: { 'Accept': 'application/json' } };
-  return fetch(url, Object.assign(defaults, opts)).then(r => {
-    if (r.status === 401) { window.location.href = '/login'; throw new Error('session expired'); }
-    return r.json();
-  });
+/* ═══════════════════════════════════════════════════
+   Shared Game State
+   ═══════════════════════════════════════════════════ */
+var stars = 0;
+var streak = 0;
+var roundLocked = false;
+
+function awardStar() {
+  stars++;
+  streak++;
+  document.getElementById('starCount').textContent = stars;
+  document.getElementById('streakCount').textContent = streak;
+  var sc = document.getElementById('starCount');
+  if (sc) { sc.classList.add('star-earned'); setTimeout(function(){ sc.classList.remove('star-earned'); }, 500); }
 }
 
-// ── Chart init ────────────────────────────────────────
-function initChart() {
-  const ctx = document.getElementById('attChart').getContext('2d');
-  chart = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: [],
-      datasets: [
-        { label: 'Attention %', data: [], borderColor: '#5c6bc0', backgroundColor: 'rgba(92,107,192,0.08)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2 },
-        { label: 'Engaged (100=yes)', data: [], borderColor: '#1b6e4b', backgroundColor: 'rgba(27,110,75,0.06)', fill: true, tension: 0, pointRadius: 0, borderWidth: 1, stepped: true }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 12 } },
-        y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 } } }
-      }
+function resetStreak() {
+  streak = 0;
+  document.getElementById('streakCount').textContent = 0;
+}
+
+function selectFeeling(el) {
+  document.querySelectorAll('.emotion-face-btn').forEach(function(b) {
+    b.style.borderColor = ''; b.style.transform = '';
+  });
+  el.style.borderColor = 'var(--primary)';
+  el.style.transform = 'scale(1.06)';
+}
+
+/* ═══════════════════════════════════════════════════
+   ACTIVITY 1: Color Matching
+   ═══════════════════════════════════════════════════ */
+var GAME_COLORS = [
+  { name: 'RED',    css: '#FF6B6B' },
+  { name: 'BLUE',   css: '#7CB9E8' },
+  { name: 'GREEN',  css: '#77DD77' },
+  { name: 'YELLOW', css: '#FFD93D' },
+  { name: 'PURPLE', css: '#B19CD9' },
+  { name: 'PINK',   css: '#FFB6C1' }
+];
+var colorTarget = 'red';
+
+function colorMatchRound() {
+  roundLocked = false;
+  var diff = ActivityRenderer.difficulty;
+  var count = diff === 'Easy' ? 3 : diff === 'Hard' ? 6 : 4;
+  var pool = GAME_COLORS.slice(0, count);
+  var idx = Math.floor(Math.random() * pool.length);
+  colorTarget = pool[idx].name.toLowerCase();
+  var el = document.getElementById('gameTargetName');
+  if (el) { el.textContent = pool[idx].name; el.style.color = pool[idx].css; }
+  var fb = document.getElementById('gameFeedback');
+  if (fb) { fb.textContent = ''; fb.className = 'game-feedback'; }
+  /* Rebuild circles for difficulty */
+  var container = document.getElementById('gameCircles');
+  if (container) {
+    container.innerHTML = '';
+    pool.forEach(function(c) {
+      var btn = document.createElement('button');
+      btn.className = 'game-circle';
+      btn.setAttribute('data-color', c.name.toLowerCase());
+      btn.style.background = c.css;
+      btn.setAttribute('aria-label', c.name + ' circle');
+      btn.onclick = function() { checkColorAnswer(c.name.toLowerCase()); };
+      container.appendChild(btn);
+    });
+  }
+}
+
+function checkColorAnswer(color) {
+  if (roundLocked) return;
+  var fb = document.getElementById('gameFeedback');
+  var btn = document.querySelector('.game-circle[data-color="' + color + '"]');
+  if (color === colorTarget) {
+    roundLocked = true;
+    awardStar();
+    if (fb) { fb.textContent = 'Great job! ⭐'; fb.className = 'game-feedback correct'; }
+    if (btn) { btn.classList.add('correct-pulse'); setTimeout(function(){ btn.classList.remove('correct-pulse'); }, 600); }
+    setTimeout(function() { ActivityRenderer.onCorrect('colorMatch'); }, 1200);
+  } else {
+    resetStreak();
+    if (fb) { fb.textContent = 'Try again! 💪'; fb.className = 'game-feedback incorrect'; }
+    if (btn) { btn.classList.add('wrong-shake'); setTimeout(function(){ btn.classList.remove('wrong-shake'); }, 500); }
+  }
+}
+
+/* Legacy alias so dashboard.js addLog calls still reference the game */
+function checkAnswer(c) { checkColorAnswer(c); }
+function newRound() { colorMatchRound(); }
+
+/* ═══════════════════════════════════════════════════
+   ACTIVITY 2: Shape Sorting
+   ═══════════════════════════════════════════════════ */
+var SHAPES = [
+  { name: 'Circle',   emoji: '⬤',  svg: '<circle cx="50" cy="50" r="40"/>' },
+  { name: 'Square',   emoji: '⬛',  svg: '<rect x="10" y="10" width="80" height="80" rx="4"/>' },
+  { name: 'Triangle', emoji: '▲',   svg: '<polygon points="50,8 92,88 8,88"/>' },
+  { name: 'Diamond',  emoji: '◆',   svg: '<polygon points="50,5 95,50 50,95 5,50"/>' },
+  { name: 'Star',     emoji: '★',   svg: '<polygon points="50,5 61,35 95,35 68,57 79,90 50,70 21,90 32,57 5,35 39,35"/>' },
+  { name: 'Heart',    emoji: '❤️',  svg: '<path d="M50,88 C20,60 5,40 15,25 C25,10 40,15 50,30 C60,15 75,10 85,25 C95,40 80,60 50,88Z"/>' }
+];
+var shapeTarget = '';
+var SHAPE_COLORS = ['#FF6B6B','#7CB9E8','#77DD77','#FFD93D','#B19CD9','#FFB6C1'];
+
+function shapeSortRound() {
+  roundLocked = false;
+  var diff = ActivityRenderer.difficulty;
+  var count = diff === 'Easy' ? 3 : diff === 'Hard' ? 6 : 4;
+  var pool = SHAPES.slice(0, count);
+  var idx = Math.floor(Math.random() * pool.length);
+  shapeTarget = pool[idx].name;
+  var label = document.getElementById('shapeTargetName');
+  if (label) { label.textContent = pool[idx].name.toUpperCase(); label.style.color = SHAPE_COLORS[idx]; }
+  /* Render target shape */
+  var display = document.getElementById('shapeTargetDisplay');
+  if (display) {
+    display.innerHTML = '<svg viewBox="0 0 100 100" class="shape-target-svg">' + pool[idx].svg + '</svg>';
+    display.querySelector('svg *').setAttribute('fill', SHAPE_COLORS[idx]);
+  }
+  /* Render options */
+  var opts = document.getElementById('shapeOptions');
+  if (opts) {
+    opts.innerHTML = '';
+    shuffleArray(pool).forEach(function(s, i) {
+      var btn = document.createElement('button');
+      btn.className = 'shape-option';
+      btn.innerHTML = '<svg viewBox="0 0 100 100" class="shape-option-svg">' + s.svg + '</svg><span>' + s.name + '</span>';
+      btn.querySelector('svg *').setAttribute('fill', SHAPE_COLORS[SHAPES.indexOf(s)] || '#999');
+      btn.onclick = function() { checkShapeAnswer(s.name); };
+      btn.setAttribute('aria-label', s.name);
+      opts.appendChild(btn);
+    });
+  }
+  var fb = document.getElementById('shapeFeedback');
+  if (fb) { fb.textContent = ''; fb.className = 'game-feedback'; }
+}
+
+function checkShapeAnswer(name) {
+  if (roundLocked) return;
+  var fb = document.getElementById('shapeFeedback');
+  if (name === shapeTarget) {
+    roundLocked = true;
+    awardStar();
+    if (fb) { fb.textContent = 'Perfect match! 🌟'; fb.className = 'game-feedback correct'; }
+    setTimeout(function() { ActivityRenderer.onCorrect('shapeSorting'); }, 1200);
+  } else {
+    resetStreak();
+    if (fb) { fb.textContent = 'Not quite! Try again! 💪'; fb.className = 'game-feedback incorrect'; }
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   ACTIVITY 3: Simple Quiz
+   ═══════════════════════════════════════════════════ */
+var QUIZ_POOLS = {
+  Easy: [
+    { emoji: '🐮', q: 'Which animal says "Moo"?', a: 'Cow',  opts: ['Cow','Dog','Cat'] },
+    { emoji: '🌞', q: 'What shines in the sky during the day?', a: 'Sun', opts: ['Sun','Moon','Star'] },
+    { emoji: '🍎', q: 'What color is an apple?', a: 'Red',   opts: ['Red','Blue','Green'] },
+    { emoji: '🐱', q: 'What sound does a cat make?', a: 'Meow', opts: ['Meow','Woof','Moo'] },
+    { emoji: '🌊', q: 'What color is the ocean?', a: 'Blue',  opts: ['Blue','Red','Yellow'] },
+    { emoji: '🍌', q: 'What color is a banana?', a: 'Yellow', opts: ['Yellow','Purple','Red'] },
+    { emoji: '🐶', q: 'What sound does a dog make?', a: 'Woof', opts: ['Woof','Meow','Quack'] },
+    { emoji: '🌙', q: 'What do you see at night?', a: 'Moon',  opts: ['Moon','Sun','Rainbow'] }
+  ],
+  Medium: [
+    { emoji: '🔢', q: 'What comes after 5?', a: '6', opts: ['4','6','8','3'] },
+    { emoji: '🦁', q: 'Which animal is the king of the jungle?', a: 'Lion', opts: ['Lion','Elephant','Bear','Fish'] },
+    { emoji: '🌈', q: 'How many colors in a rainbow?', a: '7', opts: ['5','6','7','8'] },
+    { emoji: '🦋', q: 'What does a caterpillar become?', a: 'Butterfly', opts: ['Butterfly','Bird','Bee','Frog'] },
+    { emoji: '🎵', q: 'How many legs does a spider have?', a: '8', opts: ['6','8','4','10'] },
+    { emoji: '🐸', q: 'Where do frogs live?', a: 'Pond', opts: ['Pond','Desert','Sky','Cave'] },
+    { emoji: '🍕', q: 'What shape is a pizza slice?', a: 'Triangle', opts: ['Triangle','Circle','Square','Star'] },
+    { emoji: '🌍', q: 'What planet do we live on?', a: 'Earth', opts: ['Earth','Mars','Moon','Sun'] }
+  ],
+  Hard: [
+    { emoji: '🧮', q: 'What is 3 + 4?', a: '7', opts: ['5','6','7','8'] },
+    { emoji: '🔤', q: 'What letter comes after D?', a: 'E', opts: ['C','E','F','B'] },
+    { emoji: '⏰', q: 'How many hours in a day?', a: '24', opts: ['12','20','24','30'] },
+    { emoji: '🦴', q: 'How many fingers on two hands?', a: '10', opts: ['8','10','12','5'] },
+    { emoji: '🔢', q: 'What is 8 - 3?', a: '5', opts: ['4','5','6','3'] },
+    { emoji: '📖', q: 'Which word rhymes with "cat"?', a: 'Hat', opts: ['Hat','Dog','Cup','Box'] },
+    { emoji: '🌡️', q: 'Water freezes at how many °C?', a: '0', opts: ['0','10','50','100'] },
+    { emoji: '🧮', q: 'What is 2 × 3?', a: '6', opts: ['4','5','6','8'] }
+  ]
+};
+var quizAnswer = '';
+
+function quizRound() {
+  roundLocked = false;
+  var diff = ActivityRenderer.difficulty;
+  var pool = QUIZ_POOLS[diff] || QUIZ_POOLS.Easy;
+  var q = pool[Math.floor(Math.random() * pool.length)];
+  quizAnswer = q.a;
+  document.getElementById('quizEmoji').textContent = q.emoji;
+  document.getElementById('quizQuestion').textContent = q.q;
+  var opts = document.getElementById('quizOptions');
+  if (opts) {
+    opts.innerHTML = '';
+    shuffleArray(q.opts.slice()).forEach(function(o) {
+      var btn = document.createElement('button');
+      btn.className = 'quiz-option-btn';
+      btn.textContent = o;
+      btn.onclick = function() { checkQuizAnswer(o, btn); };
+      opts.appendChild(btn);
+    });
+  }
+  var fb = document.getElementById('quizFeedback');
+  if (fb) { fb.textContent = ''; fb.className = 'game-feedback'; }
+}
+
+function checkQuizAnswer(answer, btn) {
+  if (roundLocked) return;
+  var fb = document.getElementById('quizFeedback');
+  if (answer === quizAnswer) {
+    roundLocked = true;
+    awardStar();
+    if (fb) { fb.textContent = 'Correct! 🎉'; fb.className = 'game-feedback correct'; }
+    if (btn) { btn.classList.add('quiz-correct'); }
+    setTimeout(function() { ActivityRenderer.onCorrect('quiz'); }, 1200);
+  } else {
+    resetStreak();
+    if (fb) { fb.textContent = 'Oops! Try again! 💪'; fb.className = 'game-feedback incorrect'; }
+    if (btn) { btn.classList.add('quiz-wrong'); setTimeout(function() { btn.classList.remove('quiz-wrong'); }, 500); }
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   Utility: shuffle array (Fisher-Yates)
+   ═══════════════════════════════════════════════════ */
+function shuffleArray(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+/* ═══════════════════════════════════════════════════
+   ACTIVITY RENDERER ENGINE
+   ─────────────────────────────────────────────────
+   Reads emotion + attention + difficulty from the
+   API response (via hidden DOM elements updated by
+   dashboard.js) and selects the best activity.
+
+   Selection logic:
+     mode=calm  → breathing exercise
+     mode=break → sensory bubbles
+     mode=visual:
+       attention < 40   → colorMatch (most visual/engaging)
+       Happy + Med/Hard → quiz (challenge engagement)
+       Neutral          → shapeSorting (structured)
+       default          → rotate through activities
+
+   Auto-rotates after 3 correct answers in same game
+   to keep variety and engagement fresh.
+   ═══════════════════════════════════════════════════ */
+var ActivityRenderer = {
+  VISUAL_ACTIVITIES: ['colorMatch', 'shapeSorting', 'quiz'],
+  currentVisual: 'colorMatch',
+  currentMode: 'visual',
+  difficulty: 'Easy',
+  correctInCurrent: 0,
+  ROTATE_AFTER: 3,
+  lastEmotion: 'Neutral',
+  lastAttention: 0,
+
+  /* Called every 500ms from the data-mirror interval */
+  update: function(emotion, attention, mode, difficulty) {
+    this.lastEmotion = emotion;
+    this.lastAttention = attention;
+    this.difficulty = difficulty || 'Easy';
+
+    /* Handle non-visual modes first */
+    if (mode === 'calm' || mode === 'break') {
+      this.setMode(mode);
+      return;
     }
-  });
-}
 
-// ── Session control ───────────────────────────────────
-function startSession() {
-  document.getElementById('startBtn').disabled = true;
-  document.getElementById('sessionLabel').textContent = 'Starting...';
-  apiFetch('/start_camera')
-    .then(() => {
-      polling = true;
-      document.getElementById('stopBtn').disabled = false;
-      document.getElementById('cStartBtn').classList.remove('on');
-      document.getElementById('cStopBtn').classList.add('on');
-      document.getElementById('sessionLabel').textContent = 'Live';
-      startVoice();
-      pollLoop();
-      addLog('Session started — emotion_model.h5 loaded', '#1b6e4b');
-      addLog('Haar Cascade face detector initialized', '#5c6bc0');
-      addLog('Contextual bandit policy ready', '#6d28d9');
-    })
-    .catch(e => {
-      if (e.message !== 'session expired') {
-        document.getElementById('startBtn').disabled = false;
-        document.getElementById('sessionLabel').textContent = 'Ready';
-        addLog('⚠ Could not connect to Flask backend. Is app.py running?', '#991b1b');
-      }
-    });
-}
-
-function stopSession() {
-  polling = false;
-  clearTimeout(pollTimer);
-  apiFetch('/stop_camera').catch(() => {});
-  document.getElementById('startBtn').disabled = false;
-  document.getElementById('stopBtn').disabled = true;
-  document.getElementById('cStartBtn').classList.add('on');
-  document.getElementById('cStopBtn').classList.remove('on');
-  document.getElementById('sessionLabel').textContent = 'Stopped';
-  document.getElementById('camOff').style.display = 'flex';
-  document.getElementById('camImg').style.display = 'none';
-  document.getElementById('camRec').style.display = 'none';
-  stopVoice();
-  addLog('Session ended — report saved', '#991b1b');
-}
-
-// ── Poll backend ──────────────────────────────────────
-function pollLoop() {
-  if (!polling) return;
-  apiFetch('/get_state')
-    .then(d => {
-      updateUI(d);
-      pollTimer = setTimeout(pollLoop, POLL_MS);
-      setConnected(true);
-    })
-    .catch(e => {
-      if (e.message !== 'session expired') {
-        setConnected(false);
-        pollTimer = setTimeout(pollLoop, 2000);
-      }
-    });
-}
-
-function updateUI(d) {
-  // Stat cards
-  const att = d.attention || 0;
-  document.getElementById('attScore').textContent = att + '%';
-  document.getElementById('attStatus').textContent = d.engagement === 'engaged' ? '✅ Engaged' : '⚠️ Low attention';
-  document.getElementById('attStatus').style.color = d.engagement === 'engaged' ? 'var(--green)' : 'var(--amber)';
-
-  document.getElementById('emoDisplay').textContent = (d.emoji || '😐') + ' ' + (d.emotion || '--');
-  document.getElementById('emoConf').textContent = 'Confidence: ' + (d.confidence || '--') + '%';
-
-  const c = d.content || {};
-  document.getElementById('contentLevel').textContent = c.mode || '--';
-  document.getElementById('contentType').textContent = c.title || '--';
-
-  // Attention ring
-  const circ = 289;
-  const offset = circ - (att / 100) * circ;
-  const ring = document.getElementById('attRing');
-  ring.style.strokeDashoffset = offset;
-  ring.style.stroke = att >= 70 ? '#1b6e4b' : att >= 45 ? '#92400e' : '#991b1b';
-  document.getElementById('ringPct').textContent = att + '%';
-
-  // Face / engagement info
-  document.getElementById('aFace').textContent = d.face_detected ? '✅ Yes' : '❌ No';
-  document.getElementById('aFace').className = 'av ' + (d.face_detected ? 'g' : 'r');
-  document.getElementById('aEng').textContent = d.engagement || '--';
-  document.getElementById('aEng').className = 'av ' + (d.engagement === 'engaged' ? 'g' : 'a');
-  document.getElementById('aTime').textContent = d.session_time || '00:00';
-  document.getElementById('aEngPct').textContent = (d.engaged_pct || 0) + '%';
-
-  // Sidebar stats
-  document.getElementById('sbAtt').textContent = att + '%';
-  document.getElementById('sbEng').textContent = (d.engaged_pct || 0) + '%';
-  document.getElementById('sbAlerts').textContent = d.alerts || 0;
-
-  // Emotion chip highlight + counts
-  document.querySelectorAll('.echip').forEach(c => c.classList.remove('active'));
-  const chip = document.querySelector(`.echip[data-e="${d.emotion}"]`);
-  if (chip) chip.classList.add('active');
-
-  // Update emotion percentage counts from history
-  if (d.history && d.history.length > 0) {
-    const counts = {};
-    d.history.forEach(h => counts[h.emotion] = (counts[h.emotion] || 0) + 1);
-    const total = d.history.length;
-    Object.entries(counts).forEach(([emo, cnt]) => {
-      const el = document.getElementById('ep-' + emo);
-      if (el) el.textContent = Math.round(cnt / total * 100) + '%';
-    });
-  }
-
-  // Content block
-  document.getElementById('cbTitle').textContent = c.title || '--';
-  document.getElementById('cbBody').textContent = c.desc || '--';
-  const diff = c.difficulty || 'Easy';
-  const diffEl = document.getElementById('cbDiff');
-  diffEl.textContent = diff;
-  diffEl.className = 'dpill ' + (diff === 'Easy' ? 'de' : diff === 'Medium' ? 'dm' : 'dh');
-
-  // Bandit recs
-  const modeMap = { visual: 0, calm: 2, break: 2 };
-  const activeRec = modeMap[c.mode] !== undefined ? modeMap[c.mode] : 0;
-  ['rb0','rb1','rb2'].forEach((id, i) => {
-    document.getElementById(id).classList.toggle('ar', i === activeRec);
-  });
-  document.getElementById('rbDesc').textContent = c.desc || '';
-
-  // Chart — add point
-  if (chart) {
-    const t = d.session_time || '0s';
-    chart.data.labels.push(t);
-    chart.data.datasets[0].data.push(att);
-    chart.data.datasets[1].data.push(d.engagement === 'engaged' ? 100 : 0);
-    if (chart.data.labels.length > 60) {
-      chart.data.labels.shift();
-      chart.data.datasets.forEach(ds => ds.data.shift());
+    /* Visual mode — pick best activity */
+    this.setMode('visual');
+    var ideal = this.selectVisualActivity(emotion, attention, difficulty);
+    if (ideal !== this.currentVisual && this.correctInCurrent >= this.ROTATE_AFTER) {
+      this.switchVisual(ideal);
     }
-    chart.update('none');
-  }
+  },
 
-  // Engagement progress bar
-  const ep = d.engaged_pct || 0;
-  document.getElementById('engBar').style.width = ep + '%';
-  document.getElementById('engPctVal').textContent = ep + '%';
+  selectVisualActivity: function(emotion, attention, difficulty) {
+    if (attention < 40) return 'colorMatch';      /* most visually stimulating */
+    if (emotion === 'Happy' && difficulty !== 'Easy') return 'quiz';
+    if (emotion === 'Neutral') return 'shapeSorting';
+    return this.currentVisual;                     /* keep current if no strong signal */
+  },
 
-  // Camera frame + live FPS overlay
-<<<<<<< HEAD
-const img = document.getElementById('camImg');
+  onCorrect: function(activityName) {
+    this.correctInCurrent++;
+    if (this.correctInCurrent >= this.ROTATE_AFTER) {
+      /* Rotate to next activity */
+      var idx = this.VISUAL_ACTIVITIES.indexOf(this.currentVisual);
+      var next = this.VISUAL_ACTIVITIES[(idx + 1) % this.VISUAL_ACTIVITIES.length];
+      /* But respect emotion-based selection */
+      var ideal = this.selectVisualActivity(this.lastEmotion, this.lastAttention, this.difficulty);
+      this.switchVisual(ideal !== this.currentVisual ? ideal : next);
+    } else {
+      this.startCurrentRound();
+    }
+  },
 
-if (img.src.indexOf('/video_feed') === -1) {
-  img.src = '/video_feed';
-}
+  switchVisual: function(name) {
+    if (this.VISUAL_ACTIVITIES.indexOf(name) === -1) name = 'colorMatch';
+    this.currentVisual = name;
+    this.correctInCurrent = 0;
+    this.showVisualActivity(name);
+    this.startCurrentRound();
+  },
 
-img.style.display = 'block';
-document.getElementById('camOff').style.display = 'none';
-document.getElementById('camRec').style.display = 'block';
-document.getElementById('camRec').textContent = '● REC · FPS:' + (d.fps || '–');
-=======
-  if (d.frame_b64) {
-    const img = document.getElementById('camImg');
-    img.src = 'data:image/jpeg;base64,' + d.frame_b64;
-    img.style.display = 'block';
-    document.getElementById('camOff').style.display = 'none';
-    document.getElementById('camRec').style.display = 'block';
-    document.getElementById('camRec').textContent = '● REC · FPS:' + (d.fps || '–');
-  }
->>>>>>> 5ed801d16cc914947ae036cb4df6251698188a6d
-
-  // Log on notable events
-  sessionData.push({ time: d.session_time, emotion: d.emotion, attention: att });
-  if (sessionData.length % 8 === 0) {
-    addLog(`Emotion: ${d.emoji} ${d.emotion} (${d.confidence}%) → ${c.title}`, '#5c6bc0');
-  }
-  if (att < 35 && d.face_detected) {
-    addLog(`⚠ Low attention (${att}%) — switching to ${c.title}`, '#92400e');
-  }
-}
-
-// ── UI helpers ────────────────────────────────────────
-function setConnected(ok) {
-  document.getElementById('csDot').style.background = ok ? 'var(--green)' : 'var(--red)';
-  document.getElementById('csText').textContent = ok ? 'Flask API connected' : 'Reconnecting...';
-}
-
-function addLog(msg, color) {
-  const list = document.getElementById('logList');
-  if (!logCleared) { list.innerHTML = ''; logCleared = true; }
-  const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const el = document.createElement('div');
-  el.className = 'le';
-  el.innerHTML = `<div class="lt">${now}</div><div class="ld" style="background:${color}"></div><div class="lm">${msg}</div>`;
-  list.insertBefore(el, list.firstChild);
-  while (list.children.length > 25) list.removeChild(list.lastChild);
-}
-
-function startVoice() {
-  document.getElementById('vLabel').textContent = 'Analyzing voice tone...';
-  voiceTimer = setInterval(() => {
-    document.querySelectorAll('.vb').forEach(b => {
-      const h = Math.floor(8 + Math.random() * 85);
-      b.style.height = h + '%';
-      b.style.background = h > 55 ? '#5c6bc0' : '#c7cce8';
+  showVisualActivity: function(name) {
+    var areas = { colorMatch: 'gameArea', shapeSorting: 'shapeArea', quiz: 'quizArea' };
+    Object.keys(areas).forEach(function(k) {
+      var el = document.getElementById(areas[k]);
+      if (el) el.style.display = k === name ? 'flex' : 'none';
     });
-  }, 110);
-}
+    var icon = document.getElementById('cbIcon');
+    if (icon) {
+      icon.textContent = name === 'quiz' ? '❓' : name === 'shapeSorting' ? '🔷' : '🖼️';
+    }
+  },
 
-function stopVoice() {
-  clearInterval(voiceTimer);
-  document.querySelectorAll('.vb').forEach(b => { b.style.height = '10%'; b.style.background = 'var(--accent-l)'; });
-  document.getElementById('vLabel').textContent = 'Not active';
-}
+  setMode: function(mode) {
+    if (mode === this.currentMode) return;
+    this.currentMode = mode;
+    var g = document.getElementById('gameArea');
+    var s = document.getElementById('shapeArea');
+    var q = document.getElementById('quizArea');
+    var c = document.getElementById('calmArea');
+    var b = document.getElementById('breakArea');
+    if (mode === 'visual') {
+      if (c) c.style.display = 'none';
+      if (b) b.style.display = 'none';
+      this.showVisualActivity(this.currentVisual);
+    } else {
+      if (g) g.style.display = 'none';
+      if (s) s.style.display = 'none';
+      if (q) q.style.display = 'none';
+      if (c) c.style.display = mode === 'calm' ? 'flex' : 'none';
+      if (b) b.style.display = mode === 'break' ? 'flex' : 'none';
+    }
+    var icon = document.getElementById('cbIcon');
+    if (icon && mode !== 'visual') icon.textContent = mode === 'calm' ? '🧘' : '🫧';
+  },
 
-function exportCSV() {
-  const rows = [['Time', 'Emotion', 'Attention', 'Engagement']];
-  sessionData.forEach(r => rows.push([r.time, r.emotion, r.attention, r.attention >= 60 ? 'engaged' : 'disengaged']));
-  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'session_report.csv'; a.click();
-}
+  startCurrentRound: function() {
+    switch (this.currentVisual) {
+      case 'colorMatch':  colorMatchRound();  break;
+      case 'shapeSorting': shapeSortRound();  break;
+      case 'quiz':         quizRound();       break;
+    }
+  },
 
-// Clock
-setInterval(() => {
-  document.getElementById('clockEl').textContent = new Date().toLocaleTimeString('en-IN');
-}, 1000);
+  /* Force-switch to a specific activity (e.g. from a button) */
+  forceActivity: function(name) {
+    this.correctInCurrent = 0;
+    this.switchVisual(name);
+  }
+};
 
-// ── Initial connection check on page load ──────────────
-apiFetch('/me').then(() => setConnected(true)).catch(() => setConnected(false));
+/* Initialize first round */
+ActivityRenderer.switchVisual('colorMatch');
 
-initChart();
+/* ═══════════════════════════════════════════════════
+   Data Mirroring + ActivityRenderer Update
+   Sync dashboard.js hidden elements → visible UI
+   every 500ms, and feed signals to ActivityRenderer
+   ═══════════════════════════════════════════════════ */
+setInterval(function() {
+  /* Mirror emotion to right panel */
+  var emo = document.getElementById('emoDisplay');
+  var mirror = document.getElementById('emoMirror');
+  if (emo && mirror) mirror.textContent = emo.textContent;
+
+  /* Mirror session time to right panel */
+  var t = document.getElementById('aTime');
+  var tm = document.getElementById('timeMirror');
+  if (t && tm) tm.textContent = t.textContent;
+
+  /* Attention bar fill */
+  var att = document.getElementById('attScore');
+  var bar = document.getElementById('attBarFill');
+  var attVal = 0;
+  if (att && bar) {
+    attVal = parseInt(att.textContent) || 0;
+    bar.style.width = attVal + '%';
+    bar.style.background = attVal >= 70 ? 'var(--green)' : attVal >= 45 ? 'var(--amber)' : 'var(--red)';
+  }
+
+  /* Engagement friendly text */
+  var eng = document.getElementById('aEng');
+  var es = document.getElementById('engStatus');
+  var ei = document.getElementById('engIcon');
+  if (eng && es) {
+    var ok = eng.textContent === 'engaged';
+    es.textContent = ok ? 'Great focus! Keep going! 🌟' : "Let's refocus! You can do it! 💪";
+    if (ei) ei.textContent = ok ? '✅' : '👀';
+  }
+
+  /* Read API signals for ActivityRenderer */
+  var contentLevel = document.getElementById('contentLevel');
+  var mode = (contentLevel && contentLevel.textContent !== '--') ? contentLevel.textContent : 'visual';
+  var cbDiff = document.getElementById('cbDiff');
+  var diff = cbDiff ? cbDiff.textContent : 'Easy';
+  if (diff !== 'Easy' && diff !== 'Medium' && diff !== 'Hard') diff = 'Easy';
+  var emotion = 'Neutral';
+  if (emo) {
+    var parts = emo.textContent.split(' ');
+    emotion = parts.length > 1 ? parts[parts.length - 1] : 'Neutral';
+  }
+
+  /* Feed to ActivityRenderer */
+  ActivityRenderer.update(emotion, attVal, mode, diff);
+}, 500);
+
+/* ═══════════════════════════════════════════════════
+   Breathing Animation (Calm Mode)
+   ═══════════════════════════════════════════════════ */
+var breathIn = true;
+setInterval(function() {
+  var circle = document.getElementById('breathCircle');
+  var text = document.getElementById('breathText');
+  if (!circle || !text) return;
+  if (breathIn) {
+    circle.classList.add('expand');
+    circle.classList.remove('contract');
+    text.textContent = 'Breathe In... 🌬️';
+  } else {
+    circle.classList.remove('expand');
+    circle.classList.add('contract');
+    text.textContent = 'Breathe Out... 😌';
+  }
+  breathIn = !breathIn;
+}, 4000);
+
+/* ═══════════════════════════════════════════════════
+   Bubble Animation (Break Mode)
+   ═══════════════════════════════════════════════════ */
+setInterval(function() {
+  var container = document.getElementById('bubbleContainer');
+  if (!container || ActivityRenderer.currentMode !== 'break') return;
+  var bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.style.left = Math.random() * 90 + '%';
+  bubble.style.animationDuration = (3 + Math.random() * 4) + 's';
+  var size = (20 + Math.random() * 40) + 'px';
+  bubble.style.width = size;
+  bubble.style.height = size;
+  var colors = ['#7CB9E8', '#77DD77', '#B19CD9', '#FFB6C1', '#FFB347'];
+  bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+  container.appendChild(bubble);
+  setTimeout(function() { if (bubble.parentNode) bubble.remove(); }, 7000);
+}, 800);
 </script>
 </body>
 </html>

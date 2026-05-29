@@ -11,6 +11,7 @@ Detects facial emotions via webcam using a trained CNN model and automatically a
 - 🎯 Attention score calculated from detected emotion
 - ⚡ Rule-based contextual content selection (Visual / Calm / Break modes)
 - 📊 Live monitoring dashboard with Chart.js
+- 🔐 User authentication (register, login, session management)
 - 🔊 Voice tone analysis — Wav2Vec2 (Phase 2)
 - 📈 Deep Knowledge Tracing — LSTM (Phase 2)
 - 📁 Session logging and CSV export
@@ -36,6 +37,7 @@ Detects facial emotions via webcam using a trained CNN model and automatically a
 | Emotion Model | CNN — FER2013 (TensorFlow/Keras) |
 | Face Detection | OpenCV Haar Cascade |
 | Backend | Flask (Python) REST API |
+| Authentication | Flask-Bcrypt + Flask-SQLAlchemy |
 | Frontend | HTML · CSS · Chart.js |
 | Smoothing | Majority vote (collections.deque) |
 | Threading | Python threading + Lock |
@@ -45,26 +47,45 @@ Detects facial emotions via webcam using a trained CNN model and automatically a
 ## 📁 Project Structure
 
 ```
-FYP-ADAPTIVE-LEARNING/
-├── backend/
-│   ├── app.py                  ← Flask backend (OPTIMIZED)
-│   ├── train_model.py          ← CNN training (with augmentation + callbacks)
-│   ├── attention_tracker.py    ← Standalone tracker
-│   ├── content_selector.py     ← Rule-based content policy
-│   ├── face_detection.py       ← Face detection test
-│   ├── dataset_loader.py       ← Dataset class lister
-│   ├── dataset_stats.py        ← Class distribution analyser
-│   ├── camera_test.py          ← Camera connectivity test
-│   └── webcam.py               ← Simple webcam test
-├── data/
-│   └── engagement_data.csv     ← Real session records (111)
-├── model/                      ← Place emotion_model.h5 here (from Drive)
-├── dataset/                    ← Place FER-2013 here (from Drive)
-├── static/
-│   └── style.css
-├── templates/
-│   └── index.html              ← Live dashboard
+Adaptive-Learning/
+│
+├── backend/                        ← Flask app + core logic
+│   ├── app.py                      ← Main Flask app (routes, camera, ML inference)
+│   ├── auth.py                     ← Authentication (login, register, sessions)
+│   ├── config.py                   ← Single source of truth for all constants
+│   └── content_selector.py         ← Rule-based content recommendations
+│
+├── training/                       ← Model training scripts
+│   ├── train_cnn.py                ← Custom CNN (48×48 grayscale, 3 conv blocks)
+│   └── train_mobilenet.py          ← MobileNetV2 transfer learning (96×96 RGB)
+│
+├── dataset/                        ← FER-2013 filtered dataset + utilities
+│   ├── fer2013/                    ← Image data (gitignored)
+│   │   ├── train/                  ←   7 emotion class folders
+│   │   └── test/                   ←   7 emotion class folders
+│   ├── dataset_loader.py           ← Lists available emotion classes
+│   ├── dataset_stats.py            ← Class distribution + imbalance analysis
+│   └── split_dataset.py            ← Creates 80/20 train/test split
+│
+├── model/                          ← Trained model output (gitignored)
+│   └── emotion_model.h5            ← Saved Keras model (~27 MB)
+│
+├── templates/                      ← Jinja2 HTML templates
+│   ├── index.html                  ← Main dashboard (emotion, attention, DKT)
+│   ├── login.html                  ← Login page
+│   └── register.html               ← Registration page
+│
+├── static/                         ← Static frontend assets
+│   └── style.css                   ← Shared stylesheet
+│
+├── tools/                          ← Standalone test/debug utilities
+│   ├── camera_test.py              ← Camera connectivity test
+│   ├── webcam.py                   ← Simple webcam mirror
+│   ├── face_detection.py           ← Haar Cascade face detection test
+│   └── attention_tracker.py        ← Standalone emotion + attention GUI
+│
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
@@ -74,8 +95,8 @@ FYP-ADAPTIVE-LEARNING/
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/YourName/FYP-Adaptive-Learning.git
-cd FYP-Adaptive-Learning
+git clone https://github.com/YourName/Adaptive-Learning.git
+cd Adaptive-Learning
 ```
 
 ### 2. Download large files (model + dataset)
@@ -85,24 +106,25 @@ Place them:
 - `model/emotion_model.h5`
 - `dataset/fer2013/train/<emotion>/`
 
-### 3. Activate virtual environment
+### 3. Create and activate virtual environment
 ```bash
-cd backend
-tf_env\Scripts\activate        # Windows
-source tf_env/bin/activate     # Mac / Linux
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Mac / Linux
 ```
 
 ### 4. Install dependencies
 ```bash
-pip install flask tensorflow opencv-python numpy scikit-learn
+pip install -r requirements.txt
 ```
 
 ### 5. Run
 ```bash
+cd backend
 python app.py
 ```
 
-Open **http://127.0.0.1:5000** → Click **▶ Start Session**
+Open **http://127.0.0.1:5000** → Register → Login → Click **▶ Start Session**
 
 ---
 
